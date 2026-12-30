@@ -1,0 +1,135 @@
+{
+  "experiment": "ui_demo",
+  "args": {
+    "name": "ui_demo",
+    "from_date": "2018-01-01",
+    "to_date": "2018-01-03 23:59:59",
+    "payment_timeout_min": 30,
+    "repurchase_days": 30,
+    "window_minutes": 30,
+    "window_slide_minutes": 5,
+    "watermark_sec": 900,
+    "inject": "",
+    "speed": "max",
+    "max_rate": 1000.0,
+    "parallelism": 1,
+    "lag_timeout": 240,
+    "bounded": true
+  },
+  "job_id": "7fa08b80bd4c580b8c216babe1fd4c91",
+  "group": "exp-ui_demo-1798608762",
+  "total_triggers": 689,
+  "dead_letter": 0,
+  "by_rule": {
+    "bad_review_recover": {
+      "rule_cn": "差评挽回",
+      "count": 35,
+      "delay_sec_p50": 0.0,
+      "delay_sec_p90": 0.0,
+      "delay_sec_max": 0.0,
+      "high_priority": 6,
+      "sample": {
+        "trigger_id": "bad_review_recover|55c22802abda3dda5ccb0d14c0123915|1514895564000",
+        "rule": "bad_review_recover",
+        "rule_cn": "差评挽回",
+        "customer_unique_id": "10b7eaf694e83f546780ae4023d4bc17",
+        "order_id": "55c22802abda3dda5ccb0d14c0123915",
+        "event_time": "2018-01-02 12:19:24",
+        "trigger_time": "2018-01-02 12:19:24",
+        "delay_sec": 0.0,
+        "priority": "中",
+        "is_high_value": 0,
+        "detail": "评价 1 分（≤2 差评），7 天内触达",
+        "suggestion": "7 天内客服回访 + 补偿券，优先挽回高价值用户"
+      }
+    },
+    "delivery_overdue": {
+      "rule_cn": "配送超时关怀",
+      "count": 453,
+      "delay_sec_p50": 0.0,
+      "delay_sec_p90": 0.0,
+      "delay_sec_max": 0.0,
+      "high_priority": 110,
+      "sample": {
+        "trigger_id": "delivery_overdue|7b07cef881924b566432e1343e5dba8a|1516320000000",
+        "rule": "delivery_overdue",
+        "rule_cn": "配送超时关怀",
+        "customer_unique_id": "9618466fdc7675b4b868c44811a8159a",
+        "order_id": "7b07cef881924b566432e1343e5dba8a",
+        "event_time": "2018-01-19 00:00:00",
+        "trigger_time": "2018-01-19 00:00:00",
+        "delay_sec": 0.0,
+        "priority": "中",
+        "is_high_value": 0,
+        "detail": "超过承诺送达日（当日 24:00）仍未签收",
+        "suggestion": "物流进度关怀 + 运费补偿券，降低差评与取消"
+      }
+    },
+    "high_value_repurchase_reminder": {
+      "rule_cn": "高价值复购提醒",
+      "count": 89,
+      "delay_sec_p50": 2592000.0,
+      "delay_sec_p90": 2592000.0,
+      "delay_sec_max": 2592000.0,
+      "high_priority": 89,
+      "sample": {
+        "trigger_id": "high_value_repurchase_reminder|ce938f4382d04c8b3df8c773d3187449|1515002580000",
+        "rule": "high_value_repurchase_reminder",
+        "rule_cn": "高价值复购提醒",
+        "customer_unique_id": "c5e913ed94ec2040210bbee0a7d10b1d",
+        "order_id": "ce938f4382d04c8b3df8c773d3187449",
+        "event_time": "2018-01-03 18:03:00",
+        "trigger_time": "2018-02-02 18:03:00",
+        "delay_sec": 2592000.0,
+        "priority": "高",
+        "is_high_value": 1,
+        "detail": "高价值用户签收后 30 天（事件时间）内无新订单",
+        "suggestion": "专属复购券（按历史客单 × 折扣），高价值沉默召回"
+      }
+    },
+    "multi_order_gift": {
+      "rule_cn": "连单礼遇",
+      "count": 2,
+      "delay_sec_p50": 241.0,
+      "delay_sec_p90": 241.0,
+      "delay_sec_max": 241.0,
+      "high_priority": 0,
+      "sample": {
+        "trigger_id": "multi_order_gift|1f759fd184ad08e54531343b16330c03|1514850659000",
+        "rule": "multi_order_gift",
+        "rule_cn": "连单礼遇",
+        "customer_unique_id": "be31ab006786747df81854035a1960f4",
+        "order_id": "1f759fd184ad08e54531343b16330c03",
+        "event_time": "2018-01-01 23:50:59",
+        "trigger_time": "2018-01-01 23:55:00",
+        "delay_sec": 241.0,
+        "priority": "低",
+        "is_high_value": 0,
+        "detail": "30 分钟滑动窗口内连续下单 2 笔（订单 b7c0d5af/1f759fd1）",
+        "suggestion": "连单礼遇 / 凑单推荐，提升客单"
+      }
+    },
+    "payment_timeout": {
+      "rule_cn": "支付超时提醒",
+      "count": 110,
+      "delay_sec_p50": 1800.0,
+      "delay_sec_p90": 1800.0,
+      "delay_sec_max": 1800.0,
+      "high_priority": 25,
+      "sample": {
+        "trigger_id": "payment_timeout|e9da851726e9f0353b030a99d5e62a10|1514904045000",
+        "rule": "payment_timeout",
+        "rule_cn": "支付超时提醒",
+        "customer_unique_id": "ced62dfcad9508dbc1081695a10afa35",
+        "order_id": "e9da851726e9f0353b030a99d5e62a10",
+        "event_time": "2018-01-02 14:40:45",
+        "trigger_time": "2018-01-02 15:10:45",
+        "delay_sec": 1800.0,
+        "priority": "中",
+        "is_high_value": 0,
+        "detail": "下单后 30 分钟（事件时间）仍无支付确认",
+        "suggestion": "发送支付提醒（App/短信）+ 限时免运费券"
+      }
+    }
+  }
+}

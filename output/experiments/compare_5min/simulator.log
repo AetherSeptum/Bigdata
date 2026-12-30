@@ -1,0 +1,6 @@
+[sim] events=/mnt/c/Users/AetherSeptum/Desktop/deskfile/bigdata_project/output/order_events/part-00000-82e0522f-1251-4a52-ad64-bb4d7924e31d-c000.csv
+[sim] selected=1892 | event-time 2018-01-01 00:00:00 ~ 2018-01-03 23:58:41 | orders=1253
+[sim] connected to MQTT 127.0.0.1:1883 (rc=Success)
+[sim] disconnected from MQTT
+[sim] DONE published=1892 wall=2.9s rate=654 msg/s | event span=3.0 days | effective speedup=89503x
+[sim] injected: {'dup_qos1': 0, 'clock_drift': 0, 'id_missing': 0, 'field_missing': 0, 'out_of_order': 0}

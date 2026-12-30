@@ -1,0 +1,24 @@
+# 原始数据（Kaggle 可重新下载，体积大；保留 data/raw/SOURCE.md）
+data/raw/*.csv
+data/raw/*.zip
+
+# 大体积可再生中间结果（由 spark_offline/02_features.py 重新生成）
+output/order_events/
+output/user_features/
+output/user_labels/
+
+# Spark/Hadoop 校验文件
+.*.crc
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# Streamlit / 编辑器
+.streamlit/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

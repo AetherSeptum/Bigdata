@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WSL2 部署 Spark 集群完整流程</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+    line-height: 1.8; color: #2c3e50; background: #f7f9fc;
+    max-width: 980px; margin: 0 auto; padding: 40px 24px;
+  }
+  header {
+    background: linear-gradient(135deg, #e2512c 0%, #f6841f 100%);
+    color: #fff; padding: 36px 40px; border-radius: 12px; margin-bottom: 32px;
+  }
+  header h1 { font-size: 28px; margin-bottom: 8px; }
+  header p { opacity: .92; font-size: 15px; }
+  nav {
+    background: #fff; padding: 20px 28px; border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-bottom: 32px;
+  }
+  nav h2 { font-size: 16px; margin-bottom: 10px; color: #e2512c; }
+  nav ul { list-style: none; columns: 2; column-gap: 32px; }
+  nav a { color: #2c3e50; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #e2512c; }
+  section {
+    background: #fff; padding: 28px 32px; border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-bottom: 28px;
+  }
+  h2.sec-title {
+    font-size: 21px; color: #e2512c; border-left: 5px solid #e2512c;
+    padding-left: 12px; margin-bottom: 18px;
+  }
+  h3 { font-size: 17px; margin: 20px 0 10px; color: #1a5276; }
+  p { margin-bottom: 12px; font-size: 15px; }
+  pre {
+    background: #1e1e2e; color: #d4d4d4; padding: 16px 20px;
+    border-radius: 8px; overflow-x: auto; margin: 14px 0 18px;
+    font-family: Consolas, "Courier New", monospace; font-size: 13.5px;
+    white-space: pre-wrap; word-break: break-all;
+  }
+  pre .cmt { color: #6a9955; }
+  code.inline {
+    background: #eef2f7; padding: 2px 6px; border-radius: 4px;
+    font-family: Consolas, monospace; font-size: 13.5px; color: #c0392b;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0 20px; font-size: 14px; }
+  th { background: #e2512c; color: #fff; padding: 10px 12px; text-align: left; }
+  td { padding: 10px 12px; border-bottom: 1px solid #e8ecf1; vertical-align: top; }
+  tr:nth-child(even) { background: #fafbfd; }
+  .tip {
+    background: #fff8e6; border-left: 4px solid #f5b301;
+    padding: 12px 16px; border-radius: 6px; margin: 14px 0; font-size: 14px;
+  }
+  .tip::before { content: "💡 提示："; font-weight: bold; color: #b7791f; }
+  footer { text-align: center; color: #95a5a6; font-size: 13px; padding: 20px 0; }
+  a.top { float: right; font-size: 12px; color: #e2512c; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>WSL2 部署 Spark 集群完整流程</h1>
+  <p>Windows 10/11 · WSL2 + Ubuntu 22.04 · Spark 3.5.x Standalone 模式 · 从零到提交作业约 30 分钟</p>
+</header>
+
+<nav id="toc">
+  <h2>目录</h2>
+  <ul>
+    <li>一、<a href="#s1">部署前置条件</a></li>
+    <li>二、<a href="#s2">整体流程图</a></li>
+    <li>三、<a href="#s3">分阶段操作步骤</a></li>
+    <li>四、<a href="#s4">常见报错与排查</a></li>
+    <li>五、<a href="#s5">与原生 Windows 部署的对比</a></li>
+    <li>六、<a href="#s6">日常使用建议</a></li>
+  </ul>
+</nav>
+
+<section id="s1">
+  <h2 class="sec-title">一、部署前置条件 <a class="top" href="#toc">↑目录</a></h2>
+  <table>
+    <tr><th>项目</th><th>要求</th><th>检查方式</th></tr>
+    <tr><td>Windows 版本</td><td>Win10 2004（build 19041+）或 Win11</td><td><code class="inline">winver</code> 命令查看</td></tr>
+    <tr><td>CPU 虚拟化</td><td>BIOS 中已开启 VT-x / AMD-V</td><td>任务管理器 → 性能 → CPU →"虚拟化：已启用"</td></tr>
+    <tr><td>磁盘空间</td><td>C 盘至少 20G</td><td>—</td></tr>
+    <tr><td>内存</td><td>16G 及以上（WSL2 默认占用一半内存）</td><td>—</td></tr>
+    <tr><td>WSL 版本</td><td>WSL2 而非 WSL1</td><td><code class="inline">wsl -l -v</code>，VERSION 列应为 2</td></tr>
+  </table>
+  <div class="tip">若已是 WSL1，执行 <code class="inline">wsl --set-version Ubuntu-22.04 2</code> 转换，转换可能耗时几分钟。</div>
+</section>
+
+<section id="s2">
+  <h2 class="sec-title">二、整体流程图 <a class="top" href="#toc">↑目录</a></h2>
+  <pre>
+Windows 开启虚拟化
+      ↓
+wsl --install -d Ubuntu
+      ↓
+Ubuntu 内安装 JDK 11 + Python
+      ↓
+下载解压 Spark 3.5.x 到 /opt/spark
+      ↓
+配置 .bashrc 环境变量
+      ↓
+配置 spark-env.sh / workers
+      ↓
+start-all.sh 启动 Master + Worker
+      ↓
+Windows 浏览器访问 localhost:8080
+      ↓
+spark-submit 提交 SparkPi 验证
+  </pre>
+</section>
+
+<section id="s3">
+  <h2 class="sec-title">三、分阶段操作步骤 <a class="top" href="#toc">↑目录</a></h2>
+
+  <h3>阶段 1：安装 WSL2 与 Ubuntu</h3>
+  <p>以管理员身份打开 PowerShell，执行一条命令完成全部安装：</p>
+  <pre>wsl --install -d Ubuntu-22.04</pre>
+  <p>该命令自动启用"适用于 Linux 的 Windows 子系统"和"虚拟机平台"两个功能，并下载 Ubuntu 22.04。安装完成后<strong>重启电脑</strong>，首次启动 Ubuntu 会要求创建 Linux 用户名和密码（输入密码时屏幕不显示，属正常现象）。</p>
+  <p>验证 WSL2 版本：</p>
+  <pre>wsl --list --verbose</pre>
+  <p>确认 Ubuntu-22.04 的 VERSION 列为 2。如果是 1，执行转换：</p>
+  <pre>wsl --set-version Ubuntu-22.04 2</pre>
+  <p>（可选）启用 systemd 支持，便于以服务方式管理进程。在 Ubuntu 内执行：</p>
+  <pre>sudo tee /etc/wsl.conf &lt;&lt;EOF
+[boot]
+systemd=true
+EOF</pre>
+  <div class="tip">修改 wsl.conf 后，需在 PowerShell 执行 <code class="inline">wsl --shutdown</code> 再重新进入 Ubuntu 才能生效。</div>
+
+  <h3>阶段 2：Ubuntu 子系统环境搭建</h3>
+  <p>进入 Ubuntu（开始菜单点击 Ubuntu-22.04 图标，或 PowerShell 输入 <code class="inline">wsl</code>），更新软件源并安装依赖：</p>
+  <pre>sudo apt update &amp;&amp; sudo apt upgrade -y
+sudo apt install -y openjdk-11-jdk python3 python3-pip</pre>
+  <p>验证 Java 版本（Spark 3.5.x 官方支持 JDK 8/11/17，推荐 11）：</p>
+  <pre>java -version
+<span class="cmt"># 应输出 openjdk version "11.x.x"</span></pre>
+  <p>如果系统装了多个 JDK，切换默认版本避免 Spark 找错 Java：</p>
+  <pre>sudo update-alternatives --config java</pre>
+
+  <h3>阶段 3：下载安装 Spark</h3>
+  <p>下载并解压到 <code class="inline">/opt</code> 目录：</p>
+  <pre>cd /tmp
+wget https://dlcdn.apache.org/spark/spark-3.5.7/spark-3.5.7-bin-hadoop3.tgz
+tar -xzf spark-3.5.7-bin-hadoop3.tgz
+sudo mv spark-3.5.7-bin-hadoop3 /opt/spark
+sudo chown -R $USER:$USER /opt/spark</pre>
+  <p>配置环境变量，追加到 <code class="inline">~/.bashrc</code>：</p>
+  <pre>cat &gt;&gt; ~/.bashrc &lt;&lt; EOF
+export SPARK_HOME=/opt/spark
+export PATH=\$PATH:\$SPARK_HOME/bin:\$SPARK_HOME/sbin
+export PYSPARK_PYTHON=python3
+EOF
+source ~/.bashrc</pre>
+  <p>快速自检——启动本地模式 shell，能进入说明安装无误：</p>
+  <pre>spark-shell --master local[*]
+<span class="cmt"># 出现 scala&gt; 提示符后输入 :quit 退出</span></pre>
+
+  <h3>阶段 4：配置 Standalone 集群</h3>
+  <p><strong>单机多 Worker 方案（推荐）</strong>：在一台 WSL2 实例内启动 1 个 Master + 2 个 Worker，模拟分布式调度，无需配置 hosts、SSH。</p>
+  <p>编辑 <code class="inline">spark-env.sh</code>：</p>
+  <pre>cd $SPARK_HOME/conf
+cp spark-env.sh.template spark-env.sh
+cat &gt;&gt; spark-env.sh &lt;&lt; EOF
+export SPARK_MASTER_HOST=localhost
+export SPARK_MASTER_PORT=7077
+export SPARK_WORKER_CORES=2       <span class="cmt"># 每个 Worker 提供的核数</span>
+export SPARK_WORKER_MEMORY=2g     <span class="cmt"># 每个 Worker 的内存</span>
+export SPARK_WORKER_INSTANCES=2   <span class="cmt"># 启动 2 个 Worker 实例</span>
+EOF</pre>
+  <p>配置 workers 文件（本机模式写 localhost 即可）：</p>
+  <pre>cp workers.template workers
+echo "localhost" &gt; workers</pre>
+  <p><strong>进阶方案（可选）：多 WSL 实例模拟真实多机集群</strong>。如需体验真实的 SSH 免密、hosts 分发流程，可再导入 1–2 个 Ubuntu 实例：</p>
+  <pre>wsl --import Ubuntu-22.04-2 D:\wsl\ubuntu2 ubuntu-22.04.tar --version 2</pre>
+  <p>导入后各实例 IP 不同，按 Linux 多机部署方案配置 hosts、SSH 免密、分发 Spark 即可。学习用途单机多 Worker 已足够。</p>
+
+  <h3>阶段 5：启动集群与验证</h3>
+  <p>启动集群（在 Ubuntu 内执行）：</p>
+  <pre>start-all.sh</pre>
+  <p>查看进程：</p>
+  <pre>jps
+<span class="cmt"># 应看到 1 个 Master、2 个 Worker 进程</span></pre>
+  <p><strong>Windows 浏览器访问 Web UI</strong>——这是 WSL2 最顺滑的一点：新版 Windows 已内置 localhost 端口转发，直接在浏览器地址栏输入：</p>
+  <pre>http://localhost:8080</pre>
+  <p>页面中 Master URL 显示 <code class="inline">spark://localhost:7077</code>，"Workers"栏列出 2 个 Alive Worker，即部署成功。</p>
+  <p>提交测试作业：</p>
+  <pre>spark-submit \
+  --master spark://localhost:7077 \
+  --class org.apache.spark.examples.SparkPi \
+  $SPARK_HOME/examples/jars/spark-examples_2.12-3.5.7.jar 1000</pre>
+  <p>控制台输出 <code class="inline">Pi is roughly 3.14...</code>，Web UI 中 Completed Applications 状态为 SUCCESS，全部链路验证通过。</p>
+  <p>日常启停：</p>
+  <pre>stop-all.sh      <span class="cmt"># 关闭集群</span>
+start-all.sh     <span class="cmt"># 再次启动</span></pre>
+  <div class="tip">WSL2 重启（wsl --shutdown 或重启电脑）后集群进程会全部退出，需重新执行 start-all.sh。</div>
+</section>
+
+<section id="s4">
+  <h2 class="sec-title">四、常见报错与排查 <a class="top" href="#toc">↑目录</a></h2>
+  <table>
+    <tr><th>报错现象</th><th>原因</th><th>解决办法</th></tr>
+    <tr>
+      <td><code class="inline">wsl --install</code> 报错 / WSL2 转换失败</td>
+      <td>BIOS 未开启虚拟化，或系统版本低于 19041</td>
+      <td>进 BIOS 开启 VT-x；<code class="inline">winver</code> 确认版本，必要时升级 Windows</td>
+    </tr>
+    <tr>
+      <td><code class="inline">wsl -l -v</code> 显示 VERSION 为 1</td>
+      <td>发行版跑在 WSL1 上，内核不同</td>
+      <td><code class="inline">wsl --set-version Ubuntu-22.04 2</code> 转换</td>
+    </tr>
+    <tr>
+      <td><code class="inline">JAVA_HOME is not set</code></td>
+      <td>装了多个 JDK 或环境变量未生效</td>
+      <td><code class="inline">sudo update-alternatives --config java</code> 切到 JDK 11；确认 <code class="inline">source ~/.bashrc</code></td>
+    </tr>
+    <tr>
+      <td><code class="inline">start-all.sh</code> 报权限错误</td>
+      <td>spark-env.sh 无执行权限</td>
+      <td><code class="inline">chmod +x $SPARK_HOME/conf/spark-env.sh</code></td>
+    </tr>
+    <tr>
+      <td>浏览器访问 localhost:8080 打不开</td>
+      <td>localhost 转发失效（个别网络环境）</td>
+      <td>Ubuntu 内 <code class="inline">hostname -I</code> 获取 WSL2 内网 IP 直接访问；或 <code class="inline">netsh interface portproxy</code> 手动端口映射</td>
+    </tr>
+    <tr>
+      <td>Worker 启动后反复消失</td>
+      <td>内存配置超过 WSL2 实际可用内存</td>
+      <td>创建 <code class="inline">C:\Users\&lt;用户名&gt;\.wslconfig</code>，写入 <code class="inline">[wsl2] memory=8GB</code> 后 <code class="inline">wsl --shutdown</code> 重启；或下调 Worker 内存</td>
+    </tr>
+    <tr>
+      <td>文件读写极慢</td>
+      <td>数据放在 <code class="inline">/mnt/c</code> 等 Windows 挂载目录</td>
+      <td><strong>把数据集和代码放在 Linux 原生文件系统</strong>（如 <code class="inline">~/data</code>），性能相差数十倍</td>
+    </tr>
+  </table>
+</section>
+
+<section id="s5">
+  <h2 class="sec-title">五、与原生 Windows 部署的对比 <a class="top" href="#toc">↑目录</a></h2>
+  <table>
+    <tr><th>维度</th><th>WSL2 方案</th><th>原生 Windows 方案</th></tr>
+    <tr><td>启动脚本</td><td>start-all.sh 等 sbin 脚本全部可用，一条命令</td><td>需逐台手动执行 .cmd 脚本</td></tr>
+    <tr><td>winutils 依赖</td><td>完全不需要</td><td>必须下载且需严格匹配 Hadoop 版本</td></tr>
+    <tr><td>配置文件</td><td>直接用 spark-env.sh，与生产 Linux 完全一致</td><td>需改写成 spark-env.cmd</td></tr>
+    <tr><td>Web UI 访问</td><td>localhost:8080 直接可达</td><td>可达，但 Master 绑定 IP 等细节更繁琐</td></tr>
+    <tr><td>知识迁移性</td><td>命令、配置与 Linux 生产环境 100% 一致</td><td>学到的技巧无法直接迁移到生产</td></tr>
+    <tr><td>文件性能</td><td>Linux 原生文件系统接近磁盘物理性能</td><td>NTFS 本身不慢，但 winutils 权限模拟层易出问题</td></tr>
+  </table>
+</section>
+
+<section id="s6">
+  <h2 class="sec-title">六、日常使用建议 <a class="top" href="#toc">↑目录</a></h2>
+  <ul>
+    <li><strong>数据放 Linux 侧</strong>：把实验数据集放在 <code class="inline">~/data</code> 而非 <code class="inline">/mnt/d</code>，性能差距是数量级的；从 Windows 互访可在 Ubuntu 内执行 <code class="inline">explorer.exe .</code></li>
+    <li><strong>控制内存</strong>：机器内存 16G 时，建议创建 <code class="inline">.wslconfig</code> 限定 WSL2 最多使用 8G，给 Windows 宿主留足余量</li>
+    <li><strong>配合 VS Code</strong>：安装 WSL 扩展后，可直接在 Windows 的 VS Code 中打开 Ubuntu 内目录编码，体验接近原生 Linux 开发机</li>
+    <li><strong>Jupyter 联动（可选）</strong>：<code class="inline">pip3 install notebook</code> 后执行 <code class="inline">jupyter notebook --no-browser</code>，Windows 浏览器访问 <code class="inline">localhost:8888</code> 即可写 PySpark 代码</li>
+  </ul>
+</section>
+
+
+
+</body>
+</html>

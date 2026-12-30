@@ -1,0 +1,90 @@
+{
+  "experiment": "baseline",
+  "args": {
+    "name": "baseline",
+    "from_date": "2018-01-01",
+    "to_date": "2018-01-03 23:59:59",
+    "payment_timeout_min": 30,
+    "repurchase_days": 30,
+    "window_minutes": 30,
+    "window_slide_minutes": 5,
+    "watermark_sec": 900,
+    "inject": "",
+    "speed": "max",
+    "max_rate": 1000.0,
+    "parallelism": 1,
+    "lag_timeout": 240
+  },
+  "job_id": "138a5a3c6dd3a717da9b3d6dc264c8ed",
+  "group": "exp-baseline-1798600212",
+  "total_triggers": 172,
+  "dead_letter": 0,
+  "by_rule": {
+    "bad_review_recover": {
+      "rule_cn": "差评挽回",
+      "count": 37,
+      "delay_sec_p50": 0.0,
+      "delay_sec_p90": 0.0,
+      "delay_sec_max": 0.0,
+      "high_priority": 6,
+      "sample": {
+        "trigger_id": "bad_review_recover|1424887ded6dd139513a60ca6d4b7d97|1514937600000",
+        "rule": "bad_review_recover",
+        "rule_cn": "差评挽回",
+        "customer_unique_id": "96114299d8e4c646c24552fb5ab23f80",
+        "order_id": "1424887ded6dd139513a60ca6d4b7d97",
+        "event_time": "2018-01-03 00:00:00",
+        "trigger_time": "2018-01-03 00:00:00",
+        "delay_sec": 0.0,
+        "priority": "中",
+        "is_high_value": 0,
+        "detail": "评价 2 分（≤2 差评），7 天内触达",
+        "suggestion": "7 天内客服回访 + 补偿券，优先挽回高价值用户"
+      }
+    },
+    "multi_order_gift": {
+      "rule_cn": "连单礼遇",
+      "count": 2,
+      "delay_sec_p50": 241.0,
+      "delay_sec_p90": 241.0,
+      "delay_sec_max": 241.0,
+      "high_priority": 0,
+      "sample": {
+        "trigger_id": "multi_order_gift|1f759fd184ad08e54531343b16330c03|1514850659000",
+        "rule": "multi_order_gift",
+        "rule_cn": "连单礼遇",
+        "customer_unique_id": "be31ab006786747df81854035a1960f4",
+        "order_id": "1f759fd184ad08e54531343b16330c03",
+        "event_time": "2018-01-01 23:50:59",
+        "trigger_time": "2018-01-01 23:55:00",
+        "delay_sec": 241.0,
+        "priority": "低",
+        "is_high_value": 0,
+        "detail": "30 分钟滑动窗口内连续下单 2 笔（订单 b7c0d5af/1f759fd1）",
+        "suggestion": "连单礼遇 / 凑单推荐，提升客单"
+      }
+    },
+    "payment_timeout": {
+      "rule_cn": "支付超时提醒",
+      "count": 133,
+      "delay_sec_p50": 1800.0,
+      "delay_sec_p90": 1800.0,
+      "delay_sec_max": 1800.0,
+      "high_priority": 31,
+      "sample": {
+        "trigger_id": "payment_timeout|df47b525725f21bfdf51aea66fdb4e83|1514851445000",
+        "rule": "payment_timeout",
+        "rule_cn": "支付超时提醒",
+        "customer_unique_id": "26a396fa263866c77d9753de6ab2e98c",
+        "order_id": "df47b525725f21bfdf51aea66fdb4e83",
+        "event_time": "2018-01-02 00:04:05",
+        "trigger_time": "2018-01-02 00:34:05",
+        "delay_sec": 1800.0,
+        "priority": "中",
+        "is_high_value": 0,
+        "detail": "下单后 30 分钟（事件时间）仍无支付确认",
+        "suggestion": "发送支付提醒（App/短信）+ 限时免运费券"
+      }
+    }
+  }
+}

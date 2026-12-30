@@ -1,0 +1,8 @@
+/mnt/c/Users/AetherSeptum/Desktop/deskfile/bigdata_project/replay/mqtt_to_kafka_bridge.py:118: DeprecationWarning: key_serializer does not implement kafka.serializer.Serializer
+  main()
+/mnt/c/Users/AetherSeptum/Desktop/deskfile/bigdata_project/replay/mqtt_to_kafka_bridge.py:118: DeprecationWarning: value_serializer does not implement kafka.serializer.Serializer
+  main()
+[bridge] Kafka producer -> localhost:9092 topic=olist-events
+[bridge] MQTT connected (rc=Success), subscribed 'olist-order-events' (qos=1)
+[bridge] idle 8s -> exit
+[bridge] DONE recv=1893 sent=1893 bad_json=0 missing_uid=2 elapsed=17.1s rate=111 msg/s

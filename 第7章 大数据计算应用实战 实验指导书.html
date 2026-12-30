@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第7章 实验一 · 设备告警与健康特征 · 实验指导书（学生用书）</title>
+<style>
+  :root{
+    --ink:#1f2937; --ink2:#4b5563; --ink3:#6b7280;
+    --line:#e5e7eb; --bg:#f7f7f8; --card:#ffffff;
+    --brand:#0e7490; --brand-soft:#ecfeff;
+    --amber:#b45309; --amber-soft:#fef3c7;
+    --blue:#1d4ed8; --blue-soft:#eff6ff;
+    --red:#b91c1c; --red-soft:#fee2e2;
+    --green:#15803d; --green-soft:#dcfce7;
+    --violet:#6d28d9; --violet-soft:#ede9fe;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",-apple-system,Segoe UI,sans-serif;
+    line-height:1.75; font-size:15px;
+  }
+  .page{max-width:1120px;margin:0 auto;padding:32px 28px 80px}
+  header.hero{
+    background:linear-gradient(135deg,#083344 0%,#0e7490 55%,#0891b2 100%);
+    color:#fff;border-radius:14px;padding:30px 34px;margin-bottom:24px;
+  }
+  header.hero .kicker{font-size:13px;letter-spacing:2px;opacity:.8;margin-bottom:8px}
+  header.hero h1{margin:0 0 8px;font-size:27px;letter-spacing:.5px;line-height:1.35}
+  header.hero .sub{opacity:.94;font-size:14px}
+  .meta{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.18);
+        border-radius:10px;overflow:hidden;margin-top:18px}
+  .meta div{background:rgba(8,51,68,.5);padding:9px 14px;font-size:13px}
+  .meta div b{display:block;font-size:15.5px;margin-top:2px;font-weight:600}
+
+  h2{font-size:20px;margin:40px 0 14px;padding-left:12px;border-left:5px solid var(--brand);
+     display:flex;align-items:center;gap:10px}
+  h2 .num{font-size:12px;background:var(--brand-soft);color:var(--brand);padding:2px 9px;
+          border-radius:20px;font-weight:700;letter-spacing:.5px}
+  h3{font-size:16.5px;margin:24px 0 8px;color:#0c4a6e}
+  h4{font-size:14.5px;margin:16px 0 6px;color:var(--ink)}
+  p{margin:8px 0}
+  .lead{font-size:15px;color:var(--ink2)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:12px 0}
+  .card.tight{padding:14px 16px}
+
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);
+        border-radius:10px;overflow:hidden;font-size:14px;margin:10px 0}
+  caption{caption-side:top;text-align:left;font-size:13px;color:var(--ink3);padding:4px 2px 8px}
+  th{background:#ecfeff;text-align:left;padding:9px 12px;font-weight:600;border-bottom:1px solid var(--line)}
+  td{padding:9px 12px;border-bottom:1px solid #f1f2f4;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td.c,th.c{text-align:center}
+  table.small{font-size:13px}
+  table.mono td,table.mono th{font-family:Consolas,Monaco,"Courier New",monospace;font-size:12.5px}
+
+  code{background:#ecfeff;padding:1px 6px;border-radius:5px;font-family:Consolas,Monaco,"Courier New",monospace;
+       font-size:13px;color:#0e7490}
+  pre{background:#0b2027;color:#dbe9ee;padding:14px 16px;border-radius:10px;overflow-x:auto;
+      font-family:Consolas,Monaco,"Courier New",monospace;font-size:13px;line-height:1.65;margin:10px 0}
+  pre .c{color:#7fb0bf} pre .k{color:#fbbf24} pre .s{color:#86efac}
+  pre.light{background:#f6f8f9;color:#1f2937;border:1px solid var(--line)}
+
+  .tag{display:inline-block;font-size:12px;padding:1px 9px;border-radius:20px;margin-right:6px;
+       vertical-align:middle;font-weight:600}
+  .t-must{background:var(--green-soft);color:var(--green)}
+  .t-sel{background:var(--blue-soft);color:var(--blue)}
+  .t-cha{background:var(--amber-soft);color:var(--amber)}
+  .t-core{background:var(--violet-soft);color:var(--violet)}
+  .t-rt{background:var(--red-soft);color:var(--red)}
+  .t-of{background:var(--blue-soft);color:var(--blue)}
+
+  .task{background:#fff;border:1px solid var(--line);border-radius:12px;margin:16px 0;overflow:hidden}
+  .task>.hd{background:#f0fbfd;border-bottom:1px solid var(--line);padding:12px 18px;
+            display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .task>.hd .no{width:28px;height:28px;border-radius:8px;background:var(--brand);color:#fff;
+                font-size:13px;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+  .task>.hd .tt{font-weight:700;font-size:15.5px}
+  .task>.hd .sp{margin-left:auto;font-size:12.5px;color:var(--ink3)}
+  .task>.bd{padding:14px 18px 16px}
+
+  .box{border-radius:10px;padding:11px 14px;margin:10px 0;font-size:14px;border:1px solid}
+  .box .lbl{font-weight:700;font-size:12.5px;letter-spacing:.5px;display:block;margin-bottom:3px}
+  .b-goal{background:var(--green-soft);border-color:#bbf7d0;color:#14532d}
+  .b-warn{background:var(--amber-soft);border-color:#fde68a;color:#78350f}
+  .b-err{background:var(--red-soft);border-color:#fecaca;color:#7f1d1d}
+  .b-tip{background:var(--blue-soft);border-color:#bfdbfe;color:#1e3a8a}
+  .b-win{background:#fef9c3;border-color:#fde047;color:#713f12}
+  .b-ok{background:#e0f2fe;border-color:#bae6fd;color:#0c4a6e}
+  .b-design{background:var(--violet-soft);border-color:#ddd6fe;color:#4c1d95}
+  .b-rt{background:var(--red-soft);border-color:#fecaca;color:#7f1d1d}
+  .b-of{background:var(--blue-soft);border-color:#bfdbfe;color:#1e3a8a}
+
+  ul,ol{margin:8px 0;padding-left:22px}
+  li{margin:4px 0}
+  .chk{list-style:none;padding-left:0}
+  .chk li{padding-left:26px;position:relative;margin:6px 0}
+  .chk li::before{content:"";position:absolute;left:2px;top:7px;width:14px;height:14px;
+                  border:1.5px solid #94a3b8;border-radius:3px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:880px){.cols{grid-template-columns:1fr}.meta{grid-template-columns:repeat(2,1fr)}}
+
+  .fill{background:#fffdf7;border:1px dashed #d6b56b;border-radius:8px;padding:6px 12px;color:#92400e;font-size:13px;display:inline-block;min-width:120px}
+  .fill.wide{display:block;min-height:30px;margin:4px 0}
+
+  .tree{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:12px 0;
+        font-family:Consolas,Monaco,"Courier New",monospace;font-size:13px;line-height:1.9;white-space:pre;overflow-x:auto}
+  .tree b{color:var(--brand)}
+
+  .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+  .kpi div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .kpi span{display:block;font-size:12.5px;color:var(--ink3)}
+  .kpi b{display:block;font-size:20px;color:var(--brand);font-weight:700;line-height:1.4}
+  @media(max-width:880px){.kpi{grid-template-columns:repeat(2,1fr)}}
+
+  .flow{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+  .flow .st{flex:1;min-width:120px;background:#fff;border:1px solid var(--line);border-radius:10px;
+            padding:10px 12px;text-align:center}
+  .flow .st .n{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--brand);color:#fff;
+               align-items:center;justify-content:center;font-size:12px;font-weight:700;margin-bottom:5px}
+  .flow .st b{display:block;font-size:13.5px}
+  .flow .st small{color:var(--ink3);font-size:11.5px;line-height:1.5;display:block;margin-top:3px}
+
+  .pipe{margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  .pipe .layer{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+  .pipe .layer:last-child{border-bottom:none}
+  .pipe .ly{flex:none;width:118px;padding:11px 12px;background:#f3f7f8;font-size:12.5px;font-weight:700;
+            display:flex;align-items:center;border-right:1px solid var(--line);color:#0c4a6e}
+  .pipe .ct{padding:10px 14px;font-size:13px;line-height:1.7;flex:1}
+  .pipe .ct b{color:var(--ink)}
+  .pipe .ct .mini{color:var(--ink3);font-size:12px}
+
+  .lanebox{margin:14px 0}
+  .lane{border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden;background:#fff}
+  .lane .lh{padding:9px 16px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .lane.rt .lh{background:var(--red-soft);color:var(--red)}
+  .lane.of .lh{background:var(--blue-soft);color:var(--blue)}
+  .lane .lh .sp{margin-left:auto;font-weight:600;font-size:12px;opacity:.85}
+  .lane .lb{padding:12px 16px}
+  .chain{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px}
+  .chain .nd{border:1px solid var(--line);border-radius:7px;padding:5px 9px;background:#fafafa;white-space:nowrap}
+  .chain .nd b{color:var(--ink)}
+  .chain .ar{color:#94a3b8}
+
+  .toc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 22px;margin-bottom:8px}
+  .toc ol{margin:6px 0;padding-left:22px}
+  .toc a{color:var(--brand);text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+  .foot{margin-top:40px;padding-top:16px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--ink3)}
+
+  @media print{
+    body{background:#fff;font-size:11pt}
+    .page{max-width:100%;padding:0}
+    header.hero{background:#083344 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .task,.card,table,pre,.box,.pipe,.lane{break-inside:avoid}
+    pre{max-height:none}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="hero">
+  <div class="kicker">大数据平台与计算 · 第 7 章 大数据计算应用实战 · 实验一 · 实验指导书（学生用书）</div>
+  <h1>一条报警短信背后的实时告警链与退化趋势链</h1>
+  <div class="sub">1 万条 CNC 传感器时序数据 · 从「秒级盯盘」到「缓慢劣化」的完整处理链路 · 落地五步法</div>
+  <div class="meta">
+    <div>实验学时<b>上机 30 分钟</b></div>
+    <div>数据集<b>10,000 条 · 8 台 CNC</b></div>
+    <div>实时要求<b>1 分钟滑动窗 · 秒级告警</b></div>
+    <div>趋势要求<b>10 分钟窗 · 斜率单调</b></div>
+  </div>
+</header>
+
+<div class="toc">
+  <b>本指导书目录（实验一 · 设备告警与健康特征）</b>
+  <ol>
+    <li><a href="#s0">0 · 处理链路总览：实时要求与趋势要求</a></li>
+    <li><a href="#s1">1 · 实验目标与环境准备</a></li>
+    <li><a href="#s2">2 · 实验数据集（1 万条）说明与数据档案</a></li>
+    <li><a href="#s3">3 · 详细实验步骤（实时链 + 趋势链）</a></li>
+    <li><a href="#s4">4 · 方案设计指南：实时 / 趋势 / 窗口 / 阈值 / 采样</a></li>
+    <li><a href="#s5">5 · 结果记录表、评分标准与排错预案</a></li>
+    <li><a href="#s6">6 · 附录：命令速查、术语表与数据署名</a></li>
+  </ol>
+</div>
+
+<!-- ================= 00 ================= -->
+<h2 id="s0"><span class="num">00</span>处理链路总览：实时要求与趋势要求</h2>
+
+<p class="lead">场景：3 号车间 CNC-07 主轴温度 92℃、振动烈度超标，系统触发停机告警。你要做的不是"跑一个算法"，而是把<strong>从传感器到告警/特征表的整条链路</strong>搭起来。这条链路由两种时效要求共同决定——这是本实验最核心的设计思想。</p>
+
+<div class="box b-design">
+  <span class="lbl">本章唯一的方法论主线 · 落地五步法</span>
+  业务问题 → <strong>数据来源</strong> → 理解与链路设计 → 计算实现 → 验证评估。本章把<strong>数据来源</strong>提到最前：先弄清数据从哪来、长什么样、是否可信，再谈算法和选型。
+</div>
+
+<div class="flow">
+  <div class="st"><span class="n">1</span><b>业务问题</b><small>错报 5000 元<br>漏报 50 万</small></div>
+  <div class="st"><span class="n">2</span><b>数据来源</b><small>公开/模拟/实测<br>质量决定上限</small></div>
+  <div class="st"><span class="n">3</span><b>理解与链路设计</b><small>由时效要求推导<br>离线+实时双链路</small></div>
+  <div class="st"><span class="n">4</span><b>计算实现</b><small>窗口/阈值/趋势<br>Flink + Spark</small></div>
+  <div class="st"><span class="n">5</span><b>验证评估</b><small>告警时机分析<br>灵敏度 vs 误报</small></div>
+</div>
+
+<h3>① 端到端处理链路：数据经过的五层与形态变化</h3>
+<p>数据每经过一个环节就改变一次形态，每个环节都可能引入偏差（丢包、时钟漂移、单位错位、重复上报）。理解链路，就是理解每一层"做什么、为什么放这里"。</p>
+
+<div class="pipe">
+  <div class="layer"><div class="ly">① 感知层</div><div class="ct"><b>CNC 传感器</b>　温度 / 振动 / 电流，1Hz　<span class="mini">→ 模拟量</span></div></div>
+  <div class="layer"><div class="ly">② 接入层</div><div class="ct"><b>MQTT Broker</b>　主题 <code>cnc-sensor</code>，QoS1　<span class="mini">→ 报文（QoS1 重发 = 重复记录的来源）</span></div></div>
+  <div class="layer"><div class="ly">③ 缓冲层</div><div class="ct"><b>Kafka Topic</b>　按设备分区、可重放　<span class="mini">→ 事件流；解耦两端，计算层故障后可重放不丢数据</span></div></div>
+  <div class="layer"><div class="ly">④ 计算层</div><div class="ct"><b>Flink（实时窗口）</b> + <b>Spark（离线特征）</b>　<span class="mini">→ 告警事件 / 特征表</span></div></div>
+  <div class="layer"><div class="ly">⑤ 应用层</div><div class="ct"><b>告警 + 特征表</b>　短信告警 · 看板 · 机器学习训练集</div></div>
+</div>
+
+<h3>② 双链路：为什么必须分成两条</h3>
+<p>预测性维护要同时做两件事——<strong>实时盯盘告警</strong>和<strong>离线积累健康特征判断退化</strong>。两者时效性不同，所以自然分成两条链；它们共享同一份 Kafka 数据，互不拖累。</p>
+
+<div class="lanebox">
+  <div class="lane rt">
+    <div class="lh"><span class="tag t-rt">实时告警链</span>毫秒 ~ 秒级 · 第 5 章流处理能力<span class="sp">要"快"，窗口状态要"轻"</span></div>
+    <div class="lb">
+      <div class="chain">
+        <span class="nd"><b>MQTT</b></span><span class="ar">→</span>
+        <span class="nd"><b>Kafka</b></span><span class="ar">→</span>
+        <span class="nd"><b>PyFlink</b> keyBy(device_id)</span><span class="ar">→</span>
+        <span class="nd"><b>1 分钟滑动窗口</b></span><span class="ar">→</span>
+        <span class="nd"><b>振动均值</b></span><span class="ar">→</span>
+        <span class="nd"><b>3σ 超阈告警</b></span><span class="ar">→</span>
+        <span class="nd"><b>Kafka: cnc-alert</b></span>
+      </div>
+    </div>
+  </div>
+  <div class="lane of">
+    <div class="lh"><span class="tag t-of">离线趋势链</span>T+1 批处理 · 第 4 章批处理能力<span class="sp">特征要"全"，可回溯重算</span></div>
+    <div class="lb">
+      <div class="chain">
+        <span class="nd"><b>历史时序</b></span><span class="ar">→</span>
+        <span class="nd"><b>PySpark</b> 按设备滚动</span><span class="ar">→</span>
+        <span class="nd"><b>均值 / 方差</b></span><span class="ar">→</span>
+        <span class="nd"><b>10 分钟趋势斜率</b></span><span class="ar">→</span>
+        <span class="nd"><b>健康特征表</b></span><span class="ar">→</span>
+        <span class="nd"><b>机器学习训练集</b></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="box b-ok"><span class="lbl">链路设计的一句话结论</span>
+  告警走流处理、特征走批处理，<b>结构相同、时效不同</b>；Kafka 解耦两端，计算层故障后可重放而不丢数据。选型由时效要求推导，而不是凭个人偏好。
+</div>
+
+<h3>③ 本实验的两类硬性要求</h3>
+<div class="cols">
+  <div class="box b-rt" style="margin:0">
+    <span class="lbl">实时要求（实时告警链）</span>
+    <ul style="margin-bottom:0">
+      <li><b>响应时效</b>：毫秒~秒级，超阈值及时告警，秒级盯盘；</li>
+      <li><b>窗口</b>：1 分钟滑动窗口，10 秒滑动步长；1Hz 采样、60 点窗口兼顾稳定与 1 分钟级响应；</li>
+      <li><b>时间语义</b>：事件时间 + 水位线处理乱序，统一时区；</li>
+      <li><b>状态</b>：keyBy 分区，窗口状态轻量；并发增大需调大 state backend；</li>
+      <li><b>告警质量</b>：单个超阈可能抖动，连续 k 点超阈再告警以降低误报；</li>
+      <li><b>可观测</b>：监控 Kafka lag、Checkpoint 时长、告警延迟与误报率。</li>
+    </ul>
+  </div>
+  <div class="box b-of" style="margin:0">
+    <span class="lbl">趋势要求（离线趋势链）</span>
+    <ul style="margin-bottom:0">
+      <li><b>时效</b>：T+1 批处理，可回溯重算；</li>
+      <li><b>窗口</b>：按设备 10 分钟滚动均值 / 方差 / 趋势斜率；</li>
+      <li><b>斜率</b>：最小二乘拟合，斜率持续为正 = 温度/振动在爬升；</li>
+      <li><b>目标</b>：捕捉"缓慢劣化"这类均值看不出的信号，作为告警提前量与 RUL 特征；</li>
+      <li><b>评价</b>：看趋势单调性、告警提前量，而非单次命中；</li>
+      <li><b>时域/频域</b>：RMS、峭度、峰值因子 + BPFO/BPFI 幅值，元数据约束保留到特征表。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="box b-warn">
+  <span class="lbl">成本不对称：阈值是业务参数，不是数学常数</span>
+  错报一次 5000 元，漏报一次 50 万（伴随非计划停机与设备损坏）。两类错误代价不对称 → <b>宁可略多报，不可漏报</b>，阈值偏保守、优先召回。σ 由基线估计、k 按成本确定，上线后需用真实反馈持续校准。
+</div>
+
+<!-- ================= 01 ================= -->
+<h2 id="s1"><span class="num">01</span>实验目标与环境准备</h2>
+
+<div class="box b-goal">
+  <span class="lbl">完成本实验后，你应当能够</span>
+  <ul style="margin-bottom:0">
+    <li>用 <code>MQTT + Kafka + PyFlink</code> 搭出实时告警管道，满足秒级响应要求，观察告警出现时刻；</li>
+    <li>用 <code>PySpark</code> 计算 10 分钟滚动均值 / 标准差 / 趋势斜率，产出健康特征表，验证趋势单调性；</li>
+    <li>解释"为什么告警走 Flink、特征走 Spark"，并做窗口调大的对照实验（灵敏度 vs 误报）；</li>
+    <li>填写规范的数据档案，说清数据来源、质量缺陷与合规边界。</li>
+  </ul>
+</div>
+
+<h4>① 依赖与版本</h4>
+<table class="small">
+  <thead><tr><th>组件</th><th>用途</th><th>建议版本 / 说明</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td>脚本运行</td><td>3.8–3.11（Flink / Spark 的 Python 版本需与集群一致）</td></tr>
+    <tr><td>MQTT Broker</td><td>接入层消息代理</td><td>Mosquitto（<code>mosquitto -v</code>）或 Docker <code>eclipse-mosquitto</code>，监听 1883</td></tr>
+    <tr><td>paho-mqtt</td><td>MQTT 模拟器与桥接器</td><td>对应第 6 章，<code>pip install paho-mqtt</code>（兼容 1.x / 2.x）</td></tr>
+    <tr><td>kafka-python</td><td>桥接器写入 Kafka</td><td><code>pip install kafka-python</code>；以 device_id 为 key 分区</td></tr>
+    <tr><td>apache-flink (PyFlink)</td><td>实时滑动窗口告警</td><td>与本地/集群 Flink 版本匹配</td></tr>
+    <tr><td>pyspark</td><td>离线健康特征</td><td>3.3+，可访问 HDFS 或本地路径</td></tr>
+    <tr><td>配套数据集</td><td>CSV 回放</td><td><code>第7章实验1数据集_cnc_sensor_10k.csv</code>（1 万条）</td></tr>
+  </tbody>
+</table>
+
+<h4>② 目录结构（建议）</h4>
+<div class="tree"><b>ch7_lab1/</b>
+├── data/
+│   ├── 第7章实验1数据集_cnc_sensor_10k.csv  # 配套 1 万条数据
+│   ├── data_profile.md                       # ← 第一步要填的数据档案
+│   └── history.csv                           # 由数据集落盘的历史时序
+├── cnc_mqtt_simulator.py   # MQTT 模拟器：读 CSV，按 1Hz 发布到 MQTT（本指导书提供）
+├── mqtt_to_kafka_bridge.py # 桥接器：订阅 MQTT，转发进 Kafka topic（本指导书提供）
+├── flink_alert.py          # 实时告警作业（PyFlink）
+├── spark_health.py         # 离线特征作业（PySpark）
+└── report.md               # 结果记录与思考题</div>
+
+<div class="box b-err">
+  <span class="lbl">最高频启动错误：顺序反了</span>
+  必须<strong>先建 Kafka topic，再启动数据回放/模拟器</strong>。顺序颠倒会导致消息"无处可去"而丢失——这也是生产环境要用编排脚本 + 依赖健康检查的原因。
+</div>
+
+<!-- ================= 02 ================= -->
+<h2 id="s2"><span class="num">02</span>实验数据集（1 万条）说明与数据档案</h2>
+
+<p class="lead">本实验提供一份<strong>可离线复现</strong>的 1 万条数据集，代替不可控的实时模拟器，便于你反复跑通链路、核对告警时刻与趋势斜率。数据集由配套脚本 <code>第7章实验1_数据生成脚本.py</code> 生成，随机种子固定，结果可复现。</p>
+
+<div class="kpi">
+  <div><span>总记录数</span><b>10,000</b></div>
+  <div><span>设备数</span><b>8 台</b></div>
+  <div><span>采样节奏</span><b>1 Hz</b></div>
+  <div><span>劣化设备</span><b>CNC-07</b></div>
+</div>
+
+<h3>① 数据设计：为什么要这样分布</h3>
+<table class="small">
+  <caption>表 2-1　数据集构成——刻意让劣化设备更长，以同时满足实时与趋势两类要求</caption>
+  <thead><tr><th>设备</th><th>条数</th><th>时长</th><th>状态</th><th>用途</th></tr></thead>
+  <tbody>
+    <tr><td>CNC-01 ~ 06、CNC-08（7 台）</td><td>各 1,000</td><td>约 16.7 分钟</td><td>健康基线</td><td>估计 μ、σ 基线；实时窗口演示（前 1000 秒 8 台齐备）</td></tr>
+    <tr><td><b>CNC-07</b></td><td><b>3,000</b></td><td><b>50 分钟</b></td><td><b>逐渐劣化</b></td><td>t≥1500s 起温度 62→92℃、振动 1.2→4.8mm/s、电流 15→19A；支撑 10 分钟窗口的多点趋势斜率</td></tr>
+  </tbody>
+</table>
+
+<div class="box b-tip"><span class="lbl">设计意图</span>
+  实时链需要"多设备、固定 1Hz"来演示 1 分钟 / 60 点窗口；趋势链需要"单一设备、长时间跨度"才能在 10 分钟窗口上观察到斜率的持续爬升。把劣化设备 CNC-07 拉长到 50 分钟，两类要求就能在同一份数据里同时满足。
+</div>
+
+<h3>② 字段字典</h3>
+<table class="small mono">
+  <thead><tr><th>字段</th><th>含义</th><th>取值 / 单位</th></tr></thead>
+  <tbody>
+    <tr><td>device_id</td><td>设备编号</td><td>CNC-01 ~ CNC-08（含 1 处断裂为空）</td></tr>
+    <tr><td>ts</td><td>事件时间戳</td><td>2026-12-18 08:00:00 起，1Hz（含 1 处倒流）</td></tr>
+    <tr><td>temp</td><td>主轴温度</td><td>℃（含华氏混用与 290℃ 异常值）</td></tr>
+    <tr><td>vib</td><td>振动烈度</td><td>mm/s（含 1 处缺失）</td></tr>
+    <tr><td>current</td><td>电流</td><td>A</td></tr>
+    <tr><td>unit</td><td>温度单位</td><td>C / F</td></tr>
+    <tr><td>inject</td><td>脏数据标签</td><td>空 = 正常；非空的答案见下表（做练习时可先隐藏此列）</td></tr>
+  </tbody>
+</table>
+
+<h3>③ 植入的 6 类脏数据（对应课件"数据质量辨析"练习）</h3>
+<table class="small">
+  <caption>表 2-2　先自己定位"坏在哪一跳"，再展开 inject 列核对</caption>
+  <thead><tr><th>inject 标签</th><th>脏数据现象</th><th>坏在哪一跳</th><th>清洗对策</th></tr></thead>
+  <tbody>
+    <tr><td>temp_out_of_range</td><td>温度 290℃</td><td>传感器端（异常值）</td><td>物理范围校验、剔除或标记</td></tr>
+    <tr><td>dup_qos1</td><td>重复记录 ×3</td><td>网络传输（QoS1 重发）</td><td>按主键去重（回扣第 6 章）</td></tr>
+    <tr><td>clock_drift</td><td>时间倒流</td><td>采集接入（时钟漂移）</td><td>统一时钟 / 按事件时间重排</td></tr>
+    <tr><td>unit_F</td><td>单位混用 ℃/℉（11 条）</td><td>ETL 清洗</td><td>字段字典 + 单位归一</td></tr>
+    <tr><td>id_missing</td><td>ID 断裂</td><td>采集接入</td><td>补齐映射表、缺失告警</td></tr>
+    <tr><td>field_missing</td><td>关键字段缺失（vib 空）</td><td>传感器端 / 网络</td><td>允许缺失列设计 + 告警</td></tr>
+  </tbody>
+</table>
+
+<div class="box b-warn"><span class="lbl">方法论 · 拿到数据先问三句</span>
+  "从哪来、经过谁、能信几分。"数据质量决定模型上限；不做来路不明的分析。把上面的辨析结论写进数据档案的"已知缺陷"栏。
+</div>
+
+<h3>④ 数据档案表（第一步必填，抄到 data/data_profile.md）</h3>
+<div class="card">
+  <table class="small">
+    <thead><tr><th>档案项</th><th>填写要点</th><th>你的填写</th></tr></thead>
+    <tbody>
+      <tr><td>来源与引用</td><td>本数据集为课程模拟数据；若用 NASA IMS 须署名</td><td><span class="fill">填写</span></td></tr>
+      <tr><td>获取地址</td><td>本地路径 / 课堂镜像</td><td><span class="fill">填写</span></td></tr>
+      <tr><td>采集方式</td><td>1Hz；快照间隔；通道/字段</td><td><span class="fill">填写</span></td></tr>
+      <tr><td>规模</td><td>10,000 条 / 8 台 / 1 Hz</td><td><span class="fill">填写</span></td></tr>
+      <tr><td>字段字典</td><td>device_id, ts, temp, vib, current, unit, inject</td><td><span class="fill">填写</span></td></tr>
+      <tr><td>已知缺陷</td><td>至少列出上表 6 类中的 2 类</td><td><span class="fill">填写</span></td></tr>
+      <tr><td>合规边界</td><td>模拟数据 / 署名要求</td><td><span class="fill">填写</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="box b-tip">
+  <span class="lbl">专题 · NASA IMS 数据集元数据（拓展，做全寿命趋势时必读）</span>
+  来源 NASA PCoE + 辛辛那提大学 IMS 中心；Lee, Qiu, Yu, Lin 和 Rexnord (2007)，<b>必须署名</b>。20 kHz 采样、1 s 快照、20480 点/文件、ASCII；每 10 min 一次（Set1 前 43 个为 5 min）。Set1 2156 文件/8 通道；Set2 984/4；Set3 4448/4，均为全寿命退化。<b>Nyquist 10 kHz；20 kHz 是采样率，10 min 是快照间隔——两者混用，所有告警时效都会算错。</b>
+</div>
+
+<!-- ================= 03 ================= -->
+<h2 id="s3"><span class="num">03</span>详细实验步骤（实时链 + 趋势链）</h2>
+
+<!-- 步骤1 -->
+<div class="task">
+  <div class="hd"><span class="no">1</span><span class="tt">起 MQTT 模拟器读数据集，经桥接器打进 Kafka</span><span class="sp">≈ 5 分钟 · <span class="tag t-must">必做</span></span></div>
+  <div class="bd">
+    <p><b>目的：</b>把链路的前三段打通——<b>CSV → MQTT 模拟器 → MQTT Broker → 桥接器 → Kafka topic</b>，确认"感知/接入/缓冲"三层有数据，再谈计算。本步骤完整复现课件的 MQTT 接入层（QoS1）。永远不要在没有数据的链路上调算法。</p>
+    <div class="box b-tip"><span class="lbl">启动顺序（反了就丢数据）</span>
+      ① Kafka → 建 topic 　→　 ② MQTT Broker 　→　 ③ 桥接器（先订阅）　→　 ④ 模拟器（后发布）。<br>
+      桥接器必须先于模拟器运行，否则早期消息无人订阅而丢失；这也正是生产环境要写编排脚本 + 健康检查的原因。
+    </div>
+    <pre><span class="c"># 1) 启动 Kafka，先建两个 topic（顺序不能反）</span>
+kafka-topics.sh --create --topic <span class="s">cnc-sensor</span> --partitions 8 --replication-factor 1 --bootstrap-server localhost:9092
+kafka-topics.sh --create --topic <span class="s">cnc-alert</span>  --partitions 8 --replication-factor 1 --bootstrap-server localhost:9092
+
+<span class="c"># 2) 启动 MQTT Broker（Mosquitto；或用 Docker）</span>
+mosquitto -v                                   <span class="c"># 默认监听 1883</span>
+<span class="c"># docker run -p 1883:1883 eclipse-mosquitto</span>
+
+<span class="c"># 3) 自检：不连服务，先看报文长什么样</span>
+python cnc_mqtt_simulator.py --dry-run 3
+python mqtt_to_kafka_bridge.py --dry-run 2
+
+<span class="c"># 4) 先起桥接器（订阅 MQTT → 转发 Kafka，以 device_id 分区）</span>
+python mqtt_to_kafka_bridge.py --brokers localhost:9092 --mqtt-broker 127.0.0.1
+
+<span class="c"># 5) 再起 MQTT 模拟器读数据集（演示用倍速 500；真实 1Hz 用 --rate 1.0）</span>
+python cnc_mqtt_simulator.py \
+    --csv data/第7章实验1数据集_cnc_sensor_10k.csv \
+    --broker 127.0.0.1 --topic cnc-sensor --qos 1 --rate 500
+
+<span class="c"># 6) 另开窗口，确认 Kafka 收到消息</span>
+kafka-console-consumer.sh --topic <span class="s">cnc-sensor</span> --bootstrap-server localhost:9092 --from-beginning
+<span class="c"># 也可在 MQTT 侧订阅核对：mosquitto_sub -h 127.0.0.1 -t cnc-sensor -v</span></pre>
+    <p>两条脚本的要点：<b>cnc_mqtt_simulator.py</b> 按 <code>ts</code> 分组，同一秒的 8 台设备一起上报，<code>--rate</code> 控制倍速（1.0 = 真实 1Hz，体现秒级时效）；<b>mqtt_to_kafka_bridge.py</b> 订阅 MQTT 后以 <code>device_id</code> 为 key 写入 Kafka，保证同一设备时序落在同一分区，便于 Flink <code>keyBy</code> 与顺序处理。</p>
+    <p><b>预期现象：</b>Kafka 消费者持续打印 JSON，含 <code>device_id / ts / temp / vib / current / unit / inject</code>；CNC-07 读数随时间缓慢爬升。</p>
+    <div class="box b-tip"><span class="lbl">观察点 · 记录到报告</span>记下 ① 数据总条数是否 10000；② 8 台设备 ID；③ CNC-07 从哪个字段、约第几条开始劣化；④ MQTT QoS1 是否产生了重复报文。</div>
+    <div class="box b-err"><span class="lbl">卡住了？</span>Kafka 没数据 → 依次查：topic 是否先建、桥接器是否先于模拟器、broker 地址是否正确。MQTT 收得到但 Kafka 没有 → 桥接器没连上 Kafka 或 <code>bootstrap.servers</code> 写错。QoS1 重发可能造成重复，正好验证档案里的"重复记录"缺陷。</div>
+  </div>
+</div>
+
+<!-- 步骤2 -->
+<div class="task">
+  <div class="hd"><span class="no">2</span><span class="tt">【实时要求】PyFlink 滑动窗口 + 3σ 阈值告警</span><span class="sp">≈ 10 分钟 · <span class="tag t-rt">实时链</span></span></div>
+  <div class="bd">
+    <p><b>目的：</b>对 <code>keyBy(device_id)</code> 后的时序流，用 <strong>1 分钟滑动窗口（步长 10 秒）</strong>持续计算振动均值，超出基线 <code>μ ± 3σ</code> 即告警写入 <code>cnc-alert</code>；用事件时间 + 水位线处理乱序。</p>
+    <div class="box b-design">
+      <span class="lbl">算法回顾（为什么要这样算）</span>
+      <b>① 滑动窗口：</b><code>μ = (x₁+…+xₙ)/n</code>。1Hz、60 点窗口兼顾稳定与 1 分钟级响应；窗口太大告警迟到，太小噪声误报。<br>
+      <b>② 3σ 阈值：</b><code>|x − μ| &gt; 3σ → 告警</code>。单个超阈可能抖动，<b>连续 k 点超阈再告警</b>可显著降误报。<br>
+      <b>③ 成本不对称：</b>错报 5000 元 vs 漏报 50 万 → 阈值偏保守、优先召回。
+    </div>
+    <pre><span class="k">from</span> pyflink.datastream <span class="k">import</span> StreamExecutionEnvironment
+<span class="k">from</span> pyflink.datastream.connectors.kafka <span class="k">import</span> FlinkKafkaConsumer, FlinkKafkaProducer
+<span class="k">from</span> pyflink.common.serialization <span class="k">import</span> SimpleStringSchema
+<span class="k">from</span> pyflink.datastream.window <span class="k">import</span> SlidingEventTimeWindows, Time
+<span class="k">from</span> pyflink.datastream.functions <span class="k">import</span> ProcessWindowFunction
+<span class="k">import</span> json, statistics
+
+<span class="k">def</span> parse_json(raw):
+    r = json.loads(raw)
+    r[<span class="s">"ts_ms"</span>] = to_timestamp_ms(r[<span class="s">"ts"</span>])   <span class="c"># 事件时间；统一时区（UTC 差 8 小时）</span>
+    <span class="k">return</span> r
+
+<span class="k">class</span> ThresholdCheck(ProcessWindowFunction):
+    <span class="k">def</span> process(<span class="k">self</span>, key, ctx, values):
+        vals = [v[<span class="s">"vib"</span>] <span class="k">for</span> v <span class="k">in</span> values]
+        mu = sum(vals)/len(vals)
+        sd = statistics.pstdev(vals) <span class="k">or</span> 1e-6
+        latest = vals[-1]
+        <span class="k">if</span> abs(latest - mu) &gt; <span class="s">3.0</span>*sd:       <span class="c"># 3σ；生产用连续 k 点</span>
+            <span class="k">yield</span> json.dumps({<span class="s">"device_id"</span>:key, <span class="s">"vib"</span>:latest,
+                            <span class="s">"ts"</span>:ctx.current_watermark(), <span class="s">"level"</span>:<span class="s">"ALERT"</span>})
+
+env = StreamExecutionEnvironment.get_execution_environment()
+src = FlinkKafkaConsumer(<span class="s">"cnc-sensor"</span>, SimpleStringSchema(),
+        {<span class="s">"bootstrap.servers"</span>:<span class="s">"localhost:9092"</span>, <span class="s">"group.id"</span>:<span class="s">"lab1"</span>})
+alert = (env.add_source(src)
+         .map(parse_json)
+         .assign_timestamps_and_watermarks(<span class="c">/* 事件时间 + 水位线处理乱序 */</span>)
+         .key_by(<span class="k">lambda</span> r: r[<span class="s">"device_id"</span>])
+         .window(SlidingEventTimeWindows.of(Time.seconds(<span class="s">60</span>), Time.seconds(<span class="s">10</span>)))
+         .process(ThresholdCheck()))
+alert.add_sink(FlinkKafkaProducer(<span class="s">"cnc-alert"</span>, SimpleStringSchema(),
+        {<span class="s">"bootstrap.servers"</span>:<span class="s">"localhost:9092"</span>}))
+env.execute(<span class="s">"cnc-alert"</span>)</pre>
+    <div class="box b-warn"><span class="lbl">实现要点</span>先 Kafka 后数据；时间字段用 <code>to_timestamp</code>；Python UDF 需注册；窗口状态随并发增大需调大 state backend。生产还要开 Checkpoint + RocksDB 保证恰好一次。</div>
+    <p><b>观察与记录：</b>另开消费者 <code>--topic cnc-alert</code>，记录劣化设备<b>首次告警的数据时刻</b>、当时振动值，以及从数据时刻到告警输出的<b>延迟</b>（实时要求的核心指标）。</p>
+  </div>
+</div>
+
+<!-- 步骤3 -->
+<div class="task">
+  <div class="hd"><span class="no">3</span><span class="tt">【趋势要求】PySpark 10 分钟滚动均值 / 标准差 / 趋势斜率</span><span class="sp">≈ 10 分钟 · <span class="tag t-of">趋势链</span></span></div>
+  <div class="bd">
+    <p><b>目的：</b>对历史时序按设备计算滚动统计与趋势斜率，产出健康特征表。特征要"全"、可回溯重算，所以走 Spark 批处理；斜率持续为正即捕捉到"缓慢劣化"。</p>
+    <div class="box b-design">
+      <span class="lbl">趋势算法（最小二乘斜率）</span>
+      <code>a = Σ(t−t̄)(y−ȳ) / Σ(t−t̄)²</code> —— 对 10 分钟窗口拟合，捕捉"缓慢劣化"这类均值看不出的信号；斜率持续为正 = 温度/振动在爬升。滚动均值、方差与斜率共同构成设备状态特征。数据集里 CNC-07 的 3,000 条记录足以在 10 分钟窗口上观察到斜率从 0 逐步抬升。
+    </div>
+    <pre><span class="k">from</span> pyspark.sql <span class="k">import</span> SparkSession, Window
+<span class="k">from</span> pyspark.sql <span class="k">import</span> functions <span class="k">as</span> F
+<span class="k">from</span> pyspark.sql.types <span class="k">import</span> FloatType
+
+spark = SparkSession.builder.appName(<span class="s">"cnc-health"</span>).getOrCreate()
+
+<span class="k">def</span> trend_slope(ts_list, y_list):
+    n=<span class="k">len</span>(y_list)
+    <span class="k">if</span> n&lt;2: <span class="k">return</span> 0.0
+    tb=sum(ts_list)/n; yb=sum(y_list)/n
+    num=sum((t-tb)*(y-yb) <span class="k">for</span> t,y <span class="k">in</span> <span class="k">zip</span>(ts_list,y_list))
+    den=sum((t-tb)**2 <span class="k">for</span> t <span class="k">in</span> ts_list)
+    <span class="k">return</span> num/den <span class="k">if</span> den!=0 <span class="k">else</span> 0.0
+slope_udf = F.udf(trend_slope, FloatType())
+
+w = (Window.partitionBy(<span class="s">"device_id"</span>).orderBy(<span class="s">"ts"</span>).rowsBetween(-599, 0))  <span class="c"># 10min@1Hz</span>
+feat = (spark.read.csv(<span class="s">"data/history.csv"</span>, header=<span class="k">True</span>, inferSchema=<span class="k">True</span>)
+        .filter(F.col(<span class="s">"unit"</span>)==<span class="s">"C"</span>)                 <span class="c"># 单位归一：剔除/换算 ℉</span>
+        .withColumn(<span class="s">"ts"</span>, F.to_timestamp(<span class="s">"ts"</span>))
+        .withColumn(<span class="s">"ts_ms"</span>, F.unix_timestamp(<span class="s">"ts"</span>).cast(<span class="s">"float"</span>))
+        .withColumn(<span class="s">"mean"</span>,  F.avg(<span class="s">"temp"</span>).over(w))
+        .withColumn(<span class="s">"std"</span>,   F.stddev(<span class="s">"temp"</span>).over(w))
+        .withColumn(<span class="s">"slope"</span>, slope_udf(F.collect_list(<span class="s">"ts_ms"</span>).over(w),
+                                          F.collect_list(<span class="s">"temp"</span>).over(w))))
+feat.write.mode(<span class="s">"overwrite"</span>).parquet(<span class="s">"hdfs:///cnc/health"</span>)
+feat.filter(<span class="s">"device_id='CNC-07'"</span>).select(<span class="s">"ts"</span>,<span class="s">"mean"</span>,<span class="s">"std"</span>,<span class="s">"slope"</span>).show(20)</pre>
+    <p><b>特征表最小 schema：</b><code>file_ts | bearing_id | channel | rms | kurtosis | bpfo_amp | bpfi_amp | trend_slope | label</code>（一条 1 s 快照 → 一行特征；三组实验拼起来才是一条可训练的健康轨迹）。</p>
+    <div class="box b-tip"><span class="lbl">观察与记录（趋势要求）</span>把 CNC-07 的 slope 列随时间画出来：是否<b>持续为正并逐步抬升</b>？记录斜率开始明显为正的时刻——它应早于实时告警，这就是<b>告警提前量</b>。</div>
+    <div class="box b-tip"><span class="lbl">选做 · 频域特征（NASA 数据）</span>对 20480 点做 FFT / 包络谱，提取 bpfo_amp / bpfi_amp。物理锚点：轴频 33.3 Hz、BPFO 236 Hz、BPFI 297 Hz、BSF 278 Hz、FTF 15 Hz。</div>
+  </div>
+</div>
+
+<!-- 步骤4 -->
+<div class="task">
+  <div class="hd"><span class="no">4</span><span class="tt">对照实验：窗口 1 分钟 → 5 分钟，看实时告警变迟</span><span class="sp">≈ 5 分钟 · <span class="tag t-cha">对照</span></span></div>
+  <div class="bd">
+    <p><b>目的：</b>亲身体会实时链"灵敏度 vs 误报"的权衡。把滑动窗口改为 <code>Time.seconds(300)</code> 重跑，对比首次告警时刻与误报次数。</p>
+    <table class="small">
+      <thead><tr><th>窗口</th><th>首次告警数据时刻</th><th>告警延迟</th><th>误报数</th><th>结论</th></tr></thead>
+      <tbody>
+        <tr><td>1 分钟</td><td><span class="fill">填</span></td><td><span class="fill">填</span></td><td><span class="fill">填</span></td><td><span class="fill wide">填</span></td></tr>
+        <tr><td>5 分钟</td><td><span class="fill">填</span></td><td><span class="fill">填</span></td><td><span class="fill">填</span></td><td><span class="fill wide">填</span></td></tr>
+      </tbody>
+    </table>
+    <div class="box b-win"><span class="lbl">预期结论</span>窗口变大 → 噪声被平滑、误报减少，但<b>告警明显变迟</b>（实时要求受损）。窗口大小本质是业务参数，由"漏报 vs 误报代价"和采样率共同决定。
+    </div>
+  </div>
+</div>
+
+<!-- ================= 04 ================= -->
+<h2 id="s4"><span class="num">04</span>方案设计指南：实时 / 趋势 / 窗口 / 阈值 / 采样</h2>
+
+<p class="lead">上面是"照着做"。这一节回答"为什么这样设计、换条件该怎么改"——这是大作业答辩与"数据量 ×100 哪里先崩"推演题的得分点。</p>
+
+<h3><span class="tag t-rt">实时链</span>如何满足"秒级告警"</h3>
+<div class="cols">
+  <div class="card">
+    <h4>① 窗口与步长</h4>
+    <ul>
+      <li>起点：窗口点数 = 采样率 × 响应秒数。1 Hz、1 分钟级 → 60 点。</li>
+      <li>滑动步长（10 s）决定告警刷新频率；步长越小越灵敏、状态越重。</li>
+      <li>窗口太大告警迟到，太小噪声误报；用对照实验校准。</li>
+      <li>采样率升到 10 Hz 时，保持 1 分钟响应需把窗口调到 600 点。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4>② 时间语义与乱序</h4>
+    <ul>
+      <li>用事件时间 + 水位线，不要用处理时间，否则乱序数据算错。</li>
+      <li>统一时区：UTC 与本地差 8 小时——"时钟跳"的现实版。</li>
+      <li>QoS1 重复上报要先按主键去重，否则污染窗口统计。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4>③ 状态与容错</h4>
+    <ul>
+      <li>keyBy 分区，窗口状态轻量；并发增大需调大 state backend。</li>
+      <li>生产开 Checkpoint + RocksDB，故障从检查点恢复、保证恰好一次。</li>
+      <li>监控 Kafka lag、Checkpoint 时长、告警延迟与误报率。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4>④ 告警质量</h4>
+    <ul>
+      <li>3σ 是默认起点，不是金科玉律；按错报/漏报成本上下调。</li>
+      <li>连续 k 点超阈再告警：k 越大误报越少、召回略降。</li>
+      <li>阈值写成配置项而非硬编码，上线后用真实反馈持续校准。</li>
+    </ul>
+  </div>
+</div>
+
+<h3><span class="tag t-of">趋势链</span>如何满足"退化趋势可判"</h3>
+<div class="cols">
+  <div class="card">
+    <h4>① 窗口粒度</h4>
+    <ul>
+      <li>按设备 10 分钟滚动，求均值 / 方差 / 斜率；可回溯重算。</li>
+      <li>窗口越长趋势越稳，但对早期劣化越迟钝——与实时链同样的权衡。</li>
+      <li>数据集 CNC-07 有 50 分钟数据，足以观察斜率持续抬升。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4>② 斜率与单调性</h4>
+    <ul>
+      <li>最小二乘斜率 a；斜率持续为正 = 劣化爬升。</li>
+      <li>评价看趋势单调性与告警提前量，不是单次命中。</li>
+      <li>斜率开始明显为正的时刻应早于实时告警 = 提前量。</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4>③ 特征与算法适配</h4>
+    <table class="small" style="margin-top:4px">
+      <tbody>
+        <tr><td>异常检测</td><td>RMS/峭度 → 3σ / Isolation Forest</td></tr>
+        <tr><td>故障分类</td><td>BPFO/BPFI/BSF 幅值 → 规则 / SVM / CNN</td></tr>
+        <tr><td>退化趋势</td><td>多文件 RMS 斜率 → 线性回归 / HMM</td></tr>
+        <tr><td>RUL</td><td>健康指标序列 → LSTM / 高斯过程</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h4>④ 元数据约束</h4>
+    <ul>
+      <li>20 kHz 采样率 vs 10 min 快照间隔，不能混用。</li>
+      <li>10 min 间隔只能做 T+10 min 级评估。</li>
+      <li>通道错位、增益未知、标签只在终点——写进特征表。</li>
+    </ul>
+  </div>
+</div>
+
+<h3>通用判据</h3>
+<div class="box b-design">
+  <span class="lbl">采样定理的工程直觉</span>
+  采样率 1 Hz 只能捕捉低于 0.5 Hz 的变化。从 1 秒 1 条降到 1 分钟 1 条，会漏掉<b>短时冲击与早期劣化</b>。怀疑高频冲击时，先看峭度/峰值因子而非只看均值。
+</div>
+<div class="box b-err">
+  <span class="lbl">因果边界 · 别踩</span>
+  数据给的是<b>相关性</b>证据；因果来自受控全寿命实验与轴承动力学。报告写"机理支持"，<b>不写"数据证明因果"</b>。
+</div>
+<div class="box b-warn">
+  <span class="lbl">数据量 ×100 哪里先崩（答辩推演题）</span>
+  设备 ×100 时，先出现瓶颈的通常不是算法，而是 <b>Kafka 分区数、Flink 状态或时钟一致性</b>：分区数、并行度、窗口状态要同步放大，先压测瓶颈；再考虑 Checkpoint 时长与 lag 增长。
+</div>
+
+<div class="box b-tip">
+  <span class="lbl">方案改造题（选做）</span>
+  ① 给实时链加"连续 k 点超阈"，比较 k=1 与 k=3 的误报率；② 离线特征补上峭度与峰值因子，看能否比均值更早发现劣化；③ 把窗口步长从 10 s 改成 30 s，比较告警延迟与状态开销。
+</div>
+
+<!-- ================= 05 ================= -->
+<h2 id="s5"><span class="num">05</span>结果记录表、评分标准与排错预案</h2>
+
+<div class="card">
+  <h4>一、环境信息（自行填写）</h4>
+  <p>Python 版本：<span class="fill">　</span> PyFlink：<span class="fill">　</span> PySpark：<span class="fill">　</span> Kafka：<span class="fill">　</span></p>
+  <h4>二、结果记录（抄关键数字，不要只贴图）</h4>
+  <table class="small">
+    <thead><tr><th>记录项</th><th>值</th></tr></thead>
+    <tbody>
+      <tr><td>实际回放数据总条数</td><td><span class="fill wide">填写</span></td></tr>
+      <tr><td>【实时】CNC-07 首次告警数据时刻 / 振动值 / 延迟</td><td><span class="fill wide">填写</span></td></tr>
+      <tr><td>【实时】1 min vs 5 min 窗口的告警延迟与误报</td><td><span class="fill wide">填写</span></td></tr>
+      <tr><td>【趋势】CNC-07 斜率开始明显为正的时刻</td><td><span class="fill wide">填写</span></td></tr>
+      <tr><td>【趋势】告警提前量（趋势早于实时告警多久）</td><td><span class="fill wide">填写</span></td></tr>
+      <tr><td>健康特征表行数 / slope 示例值</td><td><span class="fill wide">填写</span></td></tr>
+      <tr><td>数据档案里确认的脏数据类别（≥2）</td><td><span class="fill wide">填写</span></td></tr>
+    </tbody>
+  </table>
+  <h4>三、我遇到的报错与解决（至少 1 条，必须真实遇到）</h4>
+  <p><span class="fill wide">报错现象 → 原因分析 → 解决步骤：</span></p>
+  <h4>四、思考题（简答，每题 3–5 行）</h4>
+  <ol>
+    <li>采样率从 1 秒 1 条降到 1 分钟 1 条，会漏掉什么？用采样定理解释。</li>
+    <li>为什么告警用 Flink、特征用 Spark？如果都用 Flink 会怎样？</li>
+    <li>趋势斜率开始为正早于实时告警，这个"提前量"对预测性维护有什么价值？</li>
+    <li>错报 5000 元、漏报 50 万，应如何设阈值与连续点数 k？</li>
+  </ol>
+  <h4>五、截图清单</h4>
+  <ul class="chk"><li>Kafka 收到 cnc-sensor 消息</li><li>cnc-alert 告警输出（含时间戳）</li><li>CNC-07 slope 趋势图 / 特征表 show()</li><li>窗口对照两次结果</li></ul>
+</div>
+
+<div class="box b-goal"><span class="lbl">评分标准（与课件一致）</span>
+  双链路跑通 <b>50%</b> + 告警时机与趋势分析 <b>30%</b> + 数据档案 <b>20%</b>。
+</div>
+
+<table class="small">
+  <caption>表 5-1　常见问题预案</caption>
+  <thead><tr><th>现象</th><th>原因</th><th>处理</th></tr></thead>
+  <tbody>
+    <tr><td>消费者收不到消息</td><td>回放早于 topic / broker 地址错</td><td>先建 topic 再回放；核对 bootstrap.servers</td></tr>
+    <tr><td>告警时刻奇怪 / 解析失败</td><td>时间字段未转换；UTC 差 8 小时</td><td>用 to_timestamp；统一时区</td></tr>
+    <tr><td>乱序导致窗口结果不准</td><td>用了处理时间</td><td>改事件时间 + 水位线</td></tr>
+    <tr><td>窗口状态 OOM / 变慢</td><td>并发大、窗口过长</td><td>调大 state backend，缩短窗口，先压测</td></tr>
+    <tr><td>告警刷屏</td><td>k=1、阈值过松</td><td>连续 k 点超阈；按成本调阈值</td></tr>
+    <tr><td>slope 恒为 0 或不上升</td><td>窗口太短 / 温度单位混用未清洗</td><td>用 10 min 窗口；先过滤 unit=F</td></tr>
+    <tr><td>重复记录污染统计</td><td>QoS1 重发</td><td>按 (device_id, ts) 主键去重</td></tr>
+  </tbody>
+</table>
+
+<!-- ================= 06 ================= -->
+<h2 id="s6"><span class="num">06</span>附录：命令速查、术语表与数据署名</h2>
+
+<h3>附录 A　常用命令速查</h3>
+<pre><span class="c"># Kafka topic 管理</span>
+kafka-topics.sh --list --bootstrap-server localhost:9092
+kafka-topics.sh --create --topic TOPIC --partitions 8 --replication-factor 1 --bootstrap-server localhost:9092
+kafka-console-consumer.sh --topic TOPIC --bootstrap-server localhost:9092 --from-beginning
+
+<span class="c"># 本实验作业（启动顺序：Kafka topic → Broker → 桥接器 → 模拟器）</span>
+mosquitto -v                                        <span class="c"># MQTT Broker</span>
+python mqtt_to_kafka_bridge.py --brokers localhost:9092 --mqtt-broker 127.0.0.1
+python cnc_mqtt_simulator.py --csv data/第7章实验1数据集_cnc_sensor_10k.csv --rate 500
+flink run -py flink_alert.py      <span class="c"># 实时告警链</span>
+spark-submit spark_health.py      <span class="c"># 离线趋势链</span>
+
+<span class="c"># 重新生成数据集（随机种子固定，可复现）</span>
+python 第7章实验1_数据生成脚本.py</pre>
+
+<h3>附录 B　术语表</h3>
+<table class="small">
+  <tbody>
+    <tr><td style="width:130px"><b>RMS</b></td><td>均方根值 √(Σx²/n)，反映信号能量，退化趋势常用特征</td></tr>
+    <tr><td><b>峭度</b></td><td>对冲击脉冲敏感，早期缺陷常先抬峭度</td></tr>
+    <tr><td><b>峰值因子</b></td><td>峰值 / RMS，区分冲击与整体能量</td></tr>
+    <tr><td><b>BPFO/BPFI/BSF/FTF</b></td><td>轴承外圈/内圈/滚动体/保持架故障特征频率</td></tr>
+    <tr><td><b>3σ 原则</b></td><td>超出 μ±3σ 判为异常，此处为业务参数而非数学常数</td></tr>
+    <tr><td><b>滑动窗口</b></td><td>按时间或行数切分无界流，持续聚合；本实验实时 1min、离线 10min</td></tr>
+    <tr><td><b>水位线 Watermark</b></td><td>事件时间进度标记，用于在乱序流中决定何时触发窗口计算</td></tr>
+    <tr><td><b>趋势斜率</b></td><td>最小二乘拟合的 a，持续为正表示劣化爬升</td></tr>
+    <tr><td><b>告警提前量</b></td><td>趋势预警早于阈值告警的时间差，是预测性维护的核心价值</td></tr>
+    <tr><td><b>Nyquist</b></td><td>采样率需≥2倍信号最高频率，否则混叠</td></tr>
+  </tbody>
+</table>
+
+<h3>附录 C　数据来源署名</h3>
+<ul>
+  <li><b>本课程模拟数据集：</b>由 <code>第7章实验1_数据生成脚本.py</code> 生成，1 万条，供教学实验使用。</li>
+  <li><b>NASA IMS 轴承数据（拓展）：</b>Lee, Qiu, Yu, Lin 和 Rexnord (2007)，NASA PCoE + 辛辛那提大学 IMS 中心；引用必须署名，不得写成自采。</li>
+</ul>
+
+<div class="foot">
+  大数据平台与计算 · 第7章 大数据计算应用实战 · 实验一：设备告警与健康特征 · 实验指导书（学生用书）<br>
+  依据本章教学课件编写，聚焦实时告警链与离线趋势链的完整处理链路。配套数据集 10,000 条（脚本可复现）。代码为教学参考实现，需按本机 Flink / Spark 版本与路径调整；评分标准与数据约束均与课件一致。
+</div>
+
+</div>
+</body>
+</html>
