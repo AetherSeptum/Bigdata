@@ -5,4 +5,4 @@
 [bridge] Kafka producer -> localhost:9092 topic=olist-events
 [bridge] MQTT connected (rc=Success), subscribed 'olist-order-events' (qos=1)
 [bridge] idle 8s -> exit
-[bridge] DONE recv=1892 sent=1892 bad_json=0 missing_uid=0 elapsed=21.5s rate=88 msg/s
+[bridge] DONE recv=1892 sent=1892 bad_json=0 missing_uid=0 elapsed=23.5s rate=81 msg/s

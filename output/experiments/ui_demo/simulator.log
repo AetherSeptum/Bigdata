@@ -2,5 +2,5 @@
 [sim] selected=1892 | event-time 2018-01-01 00:00:00 ~ 2018-01-03 23:58:41 | orders=1253
 [sim] connected to MQTT 127.0.0.1:1883 (rc=Success)
 [sim] disconnected from MQTT
-[sim] DONE published=1892 wall=2.9s rate=644 msg/s | event span=3.0 days | effective speedup=88252x
+[sim] DONE published=1892 wall=2.9s rate=654 msg/s | event span=3.0 days | effective speedup=89506x
 [sim] injected: {'dup_qos1': 0, 'clock_drift': 0, 'id_missing': 0, 'field_missing': 0, 'out_of_order': 0}
